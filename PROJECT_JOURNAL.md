@@ -112,3 +112,22 @@ Limitations / next step:
 Person(s) who actually performed the work:
 Evidence path(s):
 ```
+
+## 2026-11-17 — Three-workspace local release
+
+Work performed by the coding assistant for the team; this entry does not assign unverified individual contributions to Pranshu, Shashwat or Mayank.
+
+- Added consumer, hospital reception and administrator workspaces sharing the same Expo application and FastAPI backend.
+- Implemented salted staff passwords, expiring sessions, hospital-scoped visit transitions, transactional audit records, staff account controls and appointment slot blocking/reopening.
+- Added 14 public hospital/doctor listings across Delhi, Noida/NCR, Mumbai, Bengaluru and Patiala, with official source links, check dates and evidence levels. Real listings are not connected to demonstration bookings.
+- Added informational abdominal symptom questions and a heuristic unsupported-input response. These do not make the model clinically validated.
+- Ran eight baseline regularization settings and a 12-epoch DistilBERT experiment. Neither improved the earlier measured result; preserved deployed artifacts.
+- Built Windows portable client and ARM64 Android APK. Android connection settings persist the local backend address. The Windows client needs the existing project services.
+- Verified 24 backend tests, TypeScript checking, web export, consumer browser flows, staff login/directory flows and packaged Windows launch. No physical Android device was connected.
+- Wrote the separate technical presentation guide and PDF. iOS was removed at the user's request.
+
+Evidence: logs/full-tests.log; logs/consumer-final-check.log; logs/workspace-final-check.log; logs/web-final-build.log; reports/app/desktop-check.json; logs/android-release-build.log; output/report/Carelane_Technical_Presentation_Guide.pdf.
+
+Outstanding limits: public cloud hosting, real hospital booking integrations, clinical validation, broader reviewed training data and physical Android testing are not completed. This release is for local project demonstration.
+
+Final verification: the separate-browser consumer/reception lifecycle passed, including automatic consumer status refresh. Android version 0.2.0 (versionCode 2), ARM64, minimum Android API 24, APK Signature Scheme v2 verified. Evidence: reports/app/shared-visit-check.json and logs/android-signature-check.log.

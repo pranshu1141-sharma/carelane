@@ -1,0 +1,9 @@
+{
+  "passed": true,
+  "checks": [
+    "Packaged Windows application launches",
+    "Workspace chooser loads",
+    "Reception sign-in opens"
+  ],
+  "limitation": "Uses separately running local backend and Expo web server."
+}

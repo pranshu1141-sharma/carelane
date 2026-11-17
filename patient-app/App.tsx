@@ -2,6 +2,7 @@ import React, { useEffect, useRef, useState } from "react";
 import { StatusBar } from "expo-status-bar";
 import {
   ActivityIndicator,
+  Linking,
   BackHandler,
   Platform,
   Pressable,
@@ -138,6 +139,7 @@ export default function App() {
   );
 }
 function PatientApp() {
+  const [guidanceContext, setGuidanceContext] = useState<{ message: string; questions: string[]; source_url: string | null } | null>(null);
   const wide = useWindowDimensions().width > 850;
   const [screen, setScreen] = useState<Screen>("home");
   const [doctors, setDoctors] = useState<Provider[]>([]),
@@ -198,6 +200,17 @@ function PatientApp() {
     void load();
   }, []);
   useEffect(() => {
+    if (!['appointments', 'queue'].includes(screen)) return;
+    let alive = true;
+    const refreshVisits = async () => {
+      try { const result = await api<{ appointments: Appointment[] }>('/api/appointments'); if (alive) setVisits(result.appointments); }
+      catch (e) { if (alive) setError(e instanceof Error ? e.message : 'Could not refresh visits.'); }
+    };
+    void refreshVisits();
+    const timer = setInterval(() => void refreshVisits(), 5000);
+    return () => { alive = false; clearInterval(timer); };
+  }, [screen]);
+  useEffect(() => {
     if (Platform.OS === "web") return;
     const sub = BackHandler.addEventListener("hardwareBackPress", () => {
       if (screen === "home") return false;
@@ -243,10 +256,11 @@ function PatientApp() {
     setBusy(true);
     setError("");
     try {
-      const r = await api<{ specialties: string[] }>("/api/guidance", "POST", {
+      const r = await api<{ specialties: string[]; context?: { message: string; questions: string[]; source_url: string | null } }>("/api/guidance", "POST", {
         text: symptoms.trim(),
       });
       setSuggestions(r.specialties);
+      setGuidanceContext(r.context || null);
       go("guidance");
     } catch (e: any) {
       setError(e.message);
@@ -730,8 +744,14 @@ function PatientApp() {
                   <Sparkles size={30} color={C.green} />
                 </View>
                 <Text style={s.h1}>A starting point for care</Text>
+                {guidanceContext && <View style={[s.card, { gap: 12 }]}>
+                  <Text style={s.h3}>Before you choose a department</Text>
+                  <Text style={s.subtitle}>{guidanceContext.message}</Text>
+                  {guidanceContext.questions.map(q => <Text key={q} style={s.subtitle}>• {q}</Text>)}
+                  {guidanceContext.source_url && <Pressable accessibilityRole="link" onPress={() => Linking.openURL(guidanceContext.source_url!).catch(() => setError('Could not open the information source.'))}><Text style={s.green}>Read the NHS information source ↗</Text></Pressable>}
+                </View>}
                 <Text style={s.subtitle}>
-                  Our model suggested these departments to explore.
+                  {suggestions.length ? 'Our model suggested these departments to explore.' : 'Please add more symptom details or browse the directory.'}
                 </Text>
                 <Note text="Confirm the right department with clinic staff before a real appointment. These suggestions are experimental and may be incorrect." />
                 <View style={{ gap: 12 }}>

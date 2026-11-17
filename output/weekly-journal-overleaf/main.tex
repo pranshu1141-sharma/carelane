@@ -1,0 +1,363 @@
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[margin=22mm,headheight=16pt]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage{xcolor}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{longtable}
+\usepackage{array}
+\usepackage{enumitem}
+\usepackage[most]{tcolorbox}
+\usepackage{fancyhdr}
+\usepackage{hyperref}
+\usepackage{xurl}
+\usepackage{lastpage}
+\usepackage{microtype}
+
+\definecolor{careNavy}{HTML}{102D3A}
+\definecolor{careTeal}{HTML}{087E87}
+\definecolor{careLight}{HTML}{E4F4F2}
+\definecolor{carePale}{HTML}{F6FBFA}
+\definecolor{careGray}{HTML}{57727A}
+\definecolor{careCoral}{HTML}{A64F49}
+\definecolor{careLine}{HTML}{B7D4D2}
+
+\hypersetup{
+  colorlinks=true,
+  linkcolor=careTeal,
+  urlcolor=careTeal,
+  pdftitle={Carelane Weekly Project Journal},
+  pdfauthor={Mayank Kalra, Pranshu Sharma, Shashwat Mishra}
+}
+
+\pagestyle{fancy}
+\fancyhf{}
+\lhead{\textcolor{careNavy}{\textbf{CARELANE}}}
+\rhead{\textcolor{careGray}{Weekly Project Journal}}
+\cfoot{\textcolor{careGray}{Page \thepage\ of \pageref{LastPage}}}
+\renewcommand{\headrulewidth}{0.4pt}
+\renewcommand{\headrule}{\hbox to\headwidth{\color{careLine}\leaders\hrule height \headrulewidth\hfill}}
+
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{6pt}
+\setlist[itemize]{leftmargin=18pt,itemsep=3pt,topsep=3pt}
+\setlist[enumerate]{leftmargin=22pt,itemsep=3pt,topsep=3pt}
+\renewcommand{\arraystretch}{1.25}
+
+\newcolumntype{Y}{>{\raggedright\arraybackslash}X}
+\newcolumntype{C}[1]{>{\centering\arraybackslash}p{#1}}
+\newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{#1}}
+
+\newtcolorbox{weeksummary}[1]{
+  enhanced,
+  colback=careLight,
+  colframe=careTeal,
+  boxrule=0.8pt,
+  arc=2mm,
+  title=\textbf{#1},
+  coltitle=white,
+  colbacktitle=careTeal,
+  fonttitle=\large,
+  left=5mm,right=5mm,top=4mm,bottom=4mm
+}
+
+\newtcolorbox{entrybox}[2][]{
+  enhanced,
+  colback=carePale,
+  colframe=careLine,
+  boxrule=0.6pt,
+  arc=1.5mm,
+  title=\textbf{#2},
+  coltitle=careNavy,
+  colbacktitle=careLight,
+  fonttitle=\normalsize,
+  left=4mm,right=4mm,top=3mm,bottom=3mm,
+  #1
+}
+
+\newcommand{\closed}{\textcolor{careTeal}{\textbf{Closed}}}
+\newcommand{\openstatus}{\textcolor{careCoral}{\textbf{Open}}}
+\newcommand{\partialstatus}{\textcolor{careGray}{\textbf{Partly addressed}}}
+\newcommand{\evidence}[1]{\textcolor{careGray}{\footnotesize Evidence: \path{#1}}}
+
+\begin{document}
+
+\begin{titlepage}
+  \pagecolor{careNavy}
+  \color{white}
+  \vspace*{18mm}
+  {\Large THAPAR INSTITUTE OF ENGINEERING AND TECHNOLOGY\par}
+  \vspace{4mm}
+  {\large Department of Computer Science and Engineering\par}
+  \vfill
+  {\Huge\bfseries CARELANE\par}
+  \vspace{5mm}
+  {\LARGE Weekly Project Journal\par}
+  \vspace{8mm}
+  {\Large AI-assisted healthcare guidance, appointment booking and queue estimation\par}
+  \vspace{14mm}
+  \color{careLight}\rule{\textwidth}{1.2pt}
+  \vspace{9mm}
+  {\large Week 1: Core development and validation\par}
+  {\large Week 2: Documentation, presentation and collaboration\par}
+  \vfill
+  \begin{tabular}{@{}ll@{}}
+    \textbf{Team members:} & Mayank Kalra \\
+                           & Pranshu Sharma \\
+                           & Shashwat Mishra \\
+    \textbf{Course:}       & UCS503P Software Engineering Project \\
+    \textbf{Group:}        & 3C82 \\
+    \textbf{Academic year:}& 2026--27
+  \end{tabular}
+  \vfill
+  {\small Compiled from saved project logs, metrics, validation records and project artifacts.\par}
+  \restorepagecolor
+\end{titlepage}
+
+\tableofcontents
+\newpage
+
+\section{Journal basis and reporting rules}
+
+This journal reorganizes the existing Carelane project journal and the errors-and-corrections journal into two weekly sections. Earlier entries were reconstructed from saved source files, machine timestamps, metrics and validation records. They are not presented as handwritten notes created on those earlier dates.
+
+The records establish what the project produced and what the saved checks reported. They do not prove which individual team member performed a particular task. The team should add contributor names only after confirming actual work ownership.
+
+\begin{weeksummary}{Project scope}
+Carelane is a local software engineering prototype. It combines symptom-based specialty guidance, fictional provider discovery, demo appointment booking, check-in and a simulated queue. The current system does not diagnose patients, contact real clinics, reserve real appointments or establish clinical safety.
+\end{weeksummary}
+
+\subsection{Technology summary}
+
+\begin{tabularx}{\textwidth}{@{}L{35mm}Y@{}}
+\toprule
+\textbf{Layer} & \textbf{Tools and technologies} \\
+\midrule
+Data and ML & Python, pandas, NumPy, scikit-learn, PyTorch, Hugging Face Transformers and CatBoost \\
+Patient client & React Native, Expo SDK 57 and TypeScript \\
+Service and storage & FastAPI, Pydantic, Uvicorn and SQLite \\
+Verification & pytest, FastAPI TestClient, Playwright-style browser checks, TypeScript checking and Expo exports \\
+Documentation & LaTeX/Overleaf, saved dashboard, PDF report, PowerPoint presentation and Markdown journals \\
+\bottomrule
+\end{tabularx}
+
+\newpage
+\section{Week 1 - Core development and validation}
+
+\begin{weeksummary}{Week 1 period: 6--9 September 2026}
+The first week established the reproducible ML environment, prepared the datasets, trained four experiments, generated a research dashboard, built the patient application and verified the local patient journey.
+\end{weeksummary}
+
+\subsection{Weekly objectives}
+
+\begin{itemize}
+  \item Prepare auditable text and simulated queue datasets.
+  \item Train and compare baseline and transformer specialty classifiers.
+  \item Train a queue waiting-time model against a simple arithmetic baseline.
+  \item Connect the selected specialty model to a local patient application.
+  \item Verify booking ownership, persistence, state transitions and browser behavior.
+\end{itemize}
+
+\subsection{6 September - Environment and data preparation}
+
+\begin{entrybox}{Development environment}
+Created a separate Python environment for Carelane. The saved environment records Python 3.12, scikit-learn, PyTorch 2.7.1 with CUDA 12.6, Transformers, CatBoost and an NVIDIA RTX 4050 Laptop GPU. Dataset and checkpoint revisions and checksums were recorded for reproducibility.
+
+\evidence{reports/environment.json; reports/download_provenance.json}
+\end{entrybox}
+
+\begin{entrybox}{Text dataset audit}
+The public symptom dataset contained 1,065 source rows and 22 condition labels. Five exact duplicates and seven training rows linked by high text similarity to publisher-test records were excluded. The retained data contains 673 training, 168 validation and 212 test records. Conditions were mapped to nine project-defined specialty classes.
+
+\evidence{reports/data_audit.json; reports/research_assets/METHODS_AND_LIMITATIONS.md}
+\end{entrybox}
+
+\begin{entrybox}{Queue simulation}
+A first-come, first-served simulator generated 12,150 visits over 90 days and three departments. The chronological split used the first 60 days for training and the following 15-day periods for validation and testing. The data is synthetic and does not represent a hospital.
+
+\evidence{reports/queue_catboost_metrics.json}
+\end{entrybox}
+
+\subsection{6--7 September - Model training}
+
+\begin{tabularx}{\textwidth}{@{}Y C{28mm} C{28mm} C{27mm}@{}}
+\toprule
+\textbf{Experiment} & \textbf{Test accuracy} & \textbf{Macro-F1 / MAE} & \textbf{Run time} \\
+\midrule
+Condition TF-IDF + Logistic Regression & 94.34\% & 0.9430 & 5.97 s \\
+Specialty TF-IDF + Logistic Regression & 96.70\% & 0.9683 & 2.81 s \\
+Specialty DistilBERT & 95.75\% & 0.9596 & 94.79 s \\
+Queue CatBoost & -- & 5.464 min MAE & 18.91 s \\
+\bottomrule
+\end{tabularx}
+
+The specialty baseline achieved the highest first-ranked test accuracy and became the app default. DistilBERT achieved the higher validation macro-F1 in this single experiment. Both specialty experiments recorded 100\% top-three accuracy on the retained test split. CatBoost improved simulated test MAE from 6.378 minutes for the arithmetic baseline to 5.464 minutes.
+
+\evidence{reports/RUN_SUMMARY.txt; TRAINING_JOURNAL.txt; reports/*_metrics.json}
+
+\subsection{7--9 September - Dashboard, API and patient app}
+
+\begin{entrybox}{Research dashboard}
+Saved metrics, predictions, confusion matrices, training curves and logs were assembled into a local dashboard and an offline research bundle. The dashboard reads saved experiment results; opening or rebuilding it does not retrain a model.
+
+\evidence{reports/dashboard/index.html; reports/healthcare_research_bundle.zip}
+\end{entrybox}
+
+\begin{entrybox}{Patient application}
+Built the React Native/Expo patient interface with Home, Find Care, My Visits and Live Queue sections. Added local specialty guidance, a fictional doctor directory, candidate slots, booking, cancellation, check-in and simulated queue progression.
+\end{entrybox}
+
+\begin{entrybox}{Backend and persistence}
+Added a FastAPI service and SQLite storage. Anonymous demo sessions own appointments. Booking uses an idempotency request identifier and a unique active doctor/time constraint inside a transaction. Cancellation and check-in state transitions also use transactions.
+
+\evidence{healthcare_ml/patient_api.py; tests/test_patient_api.py}
+\end{entrybox}
+
+\subsection{Week 1 verification}
+
+\begin{tabularx}{\textwidth}{@{}Y C{35mm}@{}}
+\toprule
+\textbf{Check} & \textbf{Recorded result} \\
+\midrule
+Backend behavior & 4 app-specific backend tests passed \\
+Complete browser journey & 9 checks passed; 0 uncaught browser errors \\
+Responsive viewport & 390 by 844 layout showed no horizontal overflow \\
+TypeScript and web export & Passed \\
+Android JavaScript/Hermes export & Passed; not an APK or device test \\
+\bottomrule
+\end{tabularx}
+
+\evidence{reports/app/VALIDATION.md; reports/app/browser-checks.json}
+
+\newpage
+\subsection{Week 1 errors and corrections}
+
+\begin{longtable}{@{}L{14mm}L{37mm}Y L{25mm}@{}}
+\toprule
+\textbf{ID} & \textbf{Issue} & \textbf{Correction or response} & \textbf{Status} \\
+\midrule
+\endfirsthead
+\toprule
+\textbf{ID} & \textbf{Issue} & \textbf{Correction or response} & \textbf{Status} \\
+\midrule
+\endhead
+EC-01 & CUDA wheel download stalled & Replaced the stalled transfer with a range-based download helper and verified the official SHA-256 before installation. DistilBERT later completed on the GPU. & \closed \\
+\addlinespace
+EC-02 & Duplicate and near-test text records could weaken evaluation independence & Removed five exact duplicates and seven training rows linked to test groups. Retained the publisher test partition. Semantic paraphrase risk remains. & \partialstatus \\
+\addlinespace
+EC-03 & Two upstream deprecation warnings in the test-client stack & No corrective dependency update is recorded. Tests passed, but the warnings should be rechecked during the next environment update. & \openstatus \\
+\addlinespace
+EC-04 & Local dashboard server logged two 404 requests and a connection reset & No exact repair was recorded. Later dashboard QA passed its sections, download links, export and mobile checks. The earlier cause remains unknown. & \openstatus \\
+\addlinespace
+EC-05 & Repeated or competing booking requests could create duplicate reservations & Added an idempotency key, a unique active doctor/time constraint and transactions. Tests covered repeated and competing reservations. & \closed \\
+\addlinespace
+EC-06 & Held-out classification mistakes remained & Saved QA counted 7 specialty-baseline, 9 DistilBERT and 12 condition-baseline errors. No later clinically reviewed retraining is recorded. & \openstatus \\
+\bottomrule
+\end{longtable}
+
+\section{Week 2 - Documentation and collaboration}
+
+\begin{weeksummary}{Week 2 period: 10--14 September 2026}
+The second week converted the implementation evidence into submission-ready documentation, created the presentation, consolidated the journals and prepared the project for team collaboration through GitHub.
+\end{weeksummary}
+
+\subsection{Documentation deliverables}
+
+\begin{entrybox}{Software engineering report}
+Produced a complete project report and Overleaf source package covering the requirements, system architecture, UML diagrams, model training, evaluation, application testing, limitations and future work. The report uses saved results and does not claim that a new training run occurred during document preparation.
+
+\evidence{output/report/Carelane_Project_Report.pdf; output/report/Carelane_Overleaf_Source.zip}
+\end{entrybox}
+
+\begin{entrybox}{Presentation}
+Created a 14-slide PowerPoint presentation with five requested diagrams: system architecture, UML use case, activity, UML class and iterative SDLC. Structural package, slide-count and font checks passed. The user stopped the task before full-size visual inspection of every slide.
+
+\evidence{output/presentation/final/Carelane_Project_Presentation_2026.pptx}
+\end{entrybox}
+
+\begin{entrybox}{Project journals}
+Created a consolidated project journal and a separate errors-and-corrections journal. Both documents distinguish confirmed fixes, warnings, model errors, unfinished scope and limitations. Evidence links point to the corresponding files in the project workspace.
+
+\evidence{PROJECT_JOURNAL.md; ERRORS_AND_CORRECTIONS_JOURNAL.md}
+\end{entrybox}
+
+\subsection{GitHub collaboration setup}
+
+The Carelane source, patient app, saved results, report, presentation and journals were imported into the shared repository:
+
+\begin{center}
+\url{https://github.com/pranshu1141-sharma/Software-Engineering-Project}
+\end{center}
+
+The initial project import was recorded as commit \texttt{1dba463}, followed by the shared-repository journal entry in commit \texttt{30692fa}. The push excluded local virtual environments, downloaded model weights and raw datasets, SQLite data, logs, backups and temporary build output. A contribution guide recommends one branch per task, review through pull requests, verification before merge and journal updates for completed work.
+
+\evidence{CONTRIBUTING.md; .gitignore; PROJECT_JOURNAL.md}
+
+\subsection{Week 2 errors and corrections}
+
+\begin{longtable}{@{}L{14mm}L{37mm}Y L{25mm}@{}}
+\toprule
+\textbf{ID} & \textbf{Issue} & \textbf{Correction or response} & \textbf{Status} \\
+\midrule
+\endfirsthead
+\toprule
+\textbf{ID} & \textbf{Issue} & \textbf{Correction or response} & \textbf{Status} \\
+\midrule
+\endhead
+EC-07 & First presentation finalization attempt lacked the \texttt{RUNTIME\_NODE\_MODULES} environment value & Reran finalization with the bundled Node dependency path. First-party import, package integrity, font and slide-count checks passed. & \closed \\
+\addlinespace
+EC-08 & Layout validation reported six connector-over-text warnings on diagram slides 5, 7 and 8 & No visual correction was completed because the presentation task was stopped before full inspection. Open the deck and inspect those connectors before submission. & \openstatus \\
+\bottomrule
+\end{longtable}
+
+\newpage
+\section{Status after Week 2}
+
+\begin{tabularx}{\textwidth}{@{}L{45mm}Y@{}}
+\toprule
+\textbf{Area} & \textbf{Current status} \\
+\midrule
+Specialty guidance & TF-IDF plus Logistic Regression is integrated as the default app model; DistilBERT remains an experimental comparison. \\
+Queue estimation & CatBoost improves over the arithmetic baseline within the saved simulation. Real hospital performance is unknown. \\
+Application & Local web journey works with fictional providers, demo bookings and simulated queue controls. \\
+Documentation & Report, presentation, training evidence and weekly journals exist. Presentation visual review remains open. \\
+Collaboration & Source and documentation are available in the shared GitHub repository with contribution guidance. \\
+Clinical readiness & Not established. No clinical validation, production security review or real provider integration is recorded. \\
+\bottomrule
+\end{tabularx}
+
+\section{Next development cycle}
+
+\begin{enumerate}
+  \item Visually inspect every presentation slide and repair the connector warnings.
+  \item Test the app on a physical Android device and create a signed build if the course requires one.
+  \item Add verified team-member contributions and dates to future journal entries.
+  \item Review classification mistakes with qualified clinical guidance and evaluate on independent data.
+  \item Replace fictional providers and synthetic queues only through authorized integrations and reviewed privacy/security controls.
+\end{enumerate}
+
+\section{Future weekly entry template}
+
+\begin{tcolorbox}[colback=carePale,colframe=careTeal,boxrule=0.7pt,arc=1.5mm]
+\begin{tabularx}{\textwidth}{@{}L{47mm}Y@{}}
+Week and dates: & \\
+Goal: & \\
+Work completed: & \\
+Tools, commands and versions: & \\
+Data or artifact changed: & \\
+Validation and measured result: & \\
+Errors and corrections: & \\
+Limitations and next step: & \\
+People who performed the work: & \\
+Evidence paths: & \\
+\end{tabularx}
+\end{tcolorbox}
+
+\section*{Evidence note}
+The detailed machine event history remains in \path{TRAINING_JOURNAL.txt} and \path{reports/events.jsonl}. The project narrative remains in \path{PROJECT_JOURNAL.md}. Detailed correction records remain in \path{ERRORS_AND_CORRECTIONS_JOURNAL.md}. These sources should be preserved beside this Overleaf journal.
+
+\end{document}

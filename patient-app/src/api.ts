@@ -34,7 +34,15 @@ const host =
   Platform.OS === "web" && typeof window !== "undefined"
     ? window.location.hostname
     : "127.0.0.1";
-export const API_URL = process.env.EXPO_PUBLIC_API_URL || `http://${host}:8001`;
+export let API_URL = process.env.EXPO_PUBLIC_API_URL || `http://${host}:8001`;
+export function configureApiUrl(value: string) {
+  const parsed = new URL(value.trim());
+  if (!['http:', 'https:'].includes(parsed.protocol) || parsed.username || parsed.password || parsed.search || parsed.hash || parsed.pathname !== '/') {
+    throw new Error('Enter a server address such as https://care.example.org or http://192.168.1.10:8001.');
+  }
+  API_URL = parsed.origin;
+  sessionPromise = null;
+}
 const key = "carelane-demo-session-v1";
 let sessionPromise: Promise<string> | null = null;
 
@@ -72,10 +80,10 @@ async function raw(path: string, options: RequestInit = {}) {
 function session(): Promise<string> {
   if (!sessionPromise)
     sessionPromise = (async () => {
-      const saved = await AsyncStorage.getItem(key);
+      const saved = await AsyncStorage.getItem(key + API_URL);
       if (saved) return saved;
       const result = await raw("/api/session", { method: "POST" });
-      await AsyncStorage.setItem(key, result.token);
+      await AsyncStorage.setItem(key + API_URL, result.token);
       return result.token as string;
     })().catch((error) => {
       sessionPromise = null;
@@ -99,7 +107,7 @@ export async function api<T>(
     });
   } catch (error: any) {
     if (error.status === 401 && retry) {
-      await AsyncStorage.removeItem(key);
+      await AsyncStorage.removeItem(key + API_URL);
       sessionPromise = null;
       return api(path, method, body, false);
     }

@@ -14,6 +14,8 @@ patient-app/node_modules/
 patient-app/.expo/
 patient-app/dist/
 patient-app/dist-android/
+desktop/node_modules/
+output/desktop/
 experiments/backup-*/
 output/presentation/.build/
 output/report/qa/
@@ -23,3 +25,11 @@ output/report/overleaf/*.out
 output/report/overleaf/*.toc
 output/report/overleaf/main.pdf
 reports/research_assets/*.svg
+
+experiments/**/models/
+experiments/**/data/
+experiments/**/*.safetensors
+experiments/**/*.bin
+output/android/
+output/report/guide-*.png
+tmp/

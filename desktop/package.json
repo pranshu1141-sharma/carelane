@@ -1,0 +1,30 @@
+{
+  "name": "carelane-desktop",
+  "version": "0.2.0",
+  "private": true,
+  "description": "Carelane desktop workspace",
+  "author": "Carelane Team",
+  "main": "main.cjs",
+  "scripts": {
+    "start": "electron .",
+    "package": "electron-builder --win portable"
+  },
+  "build": {
+    "appId": "org.carelane.desktop",
+    "productName": "Carelane",
+    "files": [
+      "main.cjs",
+      "package.json"
+    ],
+    "win": {
+      "target": "portable"
+    },
+    "directories": {
+      "output": "../output/desktop"
+    }
+  },
+  "devDependencies": {
+    "electron": "^45.3.3",
+    "electron-builder": "^26.18.0"
+  }
+}

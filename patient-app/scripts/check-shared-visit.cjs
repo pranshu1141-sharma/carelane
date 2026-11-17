@@ -1,0 +1,40 @@
+const { chromium } = require('@playwright/test');
+const fs = require('node:fs');
+const path = require('node:path');
+const root = path.resolve(__dirname, '../..');
+(async () => {
+  const account = JSON.parse(fs.readFileSync(path.join(root, '.env.demo.json'), 'utf8')).find(a => a.role === 'reception');
+  const browser = await chromium.launch({ executablePath: process.env.CARELANE_CHROME || 'C:/Program Files/Google/Chrome/Application/chrome.exe', headless: true });
+  try {
+    const consumer = await browser.newPage();
+    consumer.setDefaultTimeout(60000);
+    await consumer.goto('http://localhost:8081');
+    await consumer.getByRole('button', { name: 'Open for you', exact: true }).click();
+    await consumer.getByRole('button', { name: 'Find care', exact: true }).click();
+    await consumer.getByRole('button', { name: 'View Dr. Anaya Mehra', exact: true }).click();
+    await consumer.getByRole('button', { name: /^Book /, disabled: false }).first().click();
+    const responsePromise = consumer.waitForResponse(r => r.url().endsWith('/api/appointments') && r.request().method() === 'POST');
+    await consumer.getByRole('button', { name: 'Confirm demo appointment', exact: true }).click();
+    const visit = await (await responsePromise).json();
+    if (!visit.id || !visit.token) throw new Error('Booking did not return a visit');
+    await consumer.getByRole('button', { name: 'My visits', exact: true }).click();
+    const reception = await browser.newPage();
+    reception.setDefaultTimeout(60000);
+    await reception.goto('http://localhost:8081');
+    await reception.getByRole('button', { name: 'Open hospital reception', exact: true }).click();
+    await reception.getByLabel('Staff email', { exact: true }).fill(account.email);
+    await reception.getByLabel('Staff password', { exact: true }).fill(account.password);
+    await reception.getByRole('button', { name: 'Sign in', exact: true }).click();
+    await reception.getByLabel('Search appointments', { exact: true }).fill(visit.token);
+    await reception.getByRole('button', { name: 'Check in', exact: true }).click();
+    await consumer.getByRole('button', { name: 'View live queue', exact: true }).waitFor();
+    await consumer.getByRole('button', { name: 'View live queue', exact: true }).click();
+    await reception.getByRole('button', { name: 'Call patient', exact: true }).click();
+    await consumer.getByText('YOUR TURN', { exact: true }).waitFor();
+    await reception.getByRole('button', { name: 'Complete visit', exact: true }).click();
+    await consumer.getByText('VISIT COMPLETE', { exact: true }).waitFor();
+    const result = { passed: true, checks: ['Consumer books visit', 'Reception checks in same visit', 'Consumer sees check-in without reload', 'Reception calls patient and consumer sees turn', 'Reception completes visit and consumer sees completion'] };
+    fs.writeFileSync(path.join(root, 'reports/app/shared-visit-check.json'), JSON.stringify(result, null, 2));
+    console.log(JSON.stringify(result));
+  } finally { await browser.close(); }
+})().catch(error => { console.error(error); process.exitCode = 1; });

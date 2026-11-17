@@ -15,6 +15,8 @@ from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel, Field
 from .common import ROOT
 from .predict import predict_text, predict_queue
+from .staff import StaffStore
+from .guidance_context import context_for, has_symptom_context
 
 ZONE = ZoneInfo('Asia/Kolkata')
 DB_PATH = Path(os.environ.get('HEALTHCARE_APP_DB', ROOT / 'data/app_demo.sqlite3'))
@@ -51,6 +53,11 @@ def init_db():
           ahead INTEGER NOT NULL DEFAULT 3, UNIQUE(session_hash, request_id));
         CREATE UNIQUE INDEX IF NOT EXISTS one_active_booking_per_slot
         ON appointments(provider_id, slot) WHERE status != 'cancelled';
+        CREATE TABLE IF NOT EXISTS staff_audit (
+          id INTEGER PRIMARY KEY AUTOINCREMENT, actor TEXT NOT NULL,
+          appointment_id TEXT NOT NULL, action TEXT NOT NULL, created_at TEXT NOT NULL);
+        CREATE TABLE IF NOT EXISTS blocked_slots (
+          provider_id TEXT NOT NULL, slot TEXT NOT NULL, PRIMARY KEY(provider_id,slot));
         ''')
 
 
@@ -59,6 +66,162 @@ app.add_middleware(CORSMiddleware, allow_origins=['http://localhost:8081', 'http
                                                'http://localhost:8082', 'http://127.0.0.1:8082'],
                    allow_methods=['GET', 'POST'], allow_headers=['Authorization', 'Content-Type'])
 init_db()
+
+
+def staff_store():
+    return StaffStore(DB_PATH.with_name('staff.sqlite3'))
+
+
+def staff_token(authorization: str = Header(default='')):
+    if not authorization.startswith('Bearer '):
+        raise HTTPException(401, 'Sign in to your staff workspace.')
+    return authorization[7:]
+
+
+def staff_identity(token=Depends(staff_token)):
+    return staff_store().authenticate(token)
+
+
+class StaffLogin(BaseModel):
+    email: str = Field(min_length=3, max_length=254)
+    password: str = Field(min_length=1, max_length=1024)
+
+
+@app.post('/api/staff/login')
+def staff_login(request: StaffLogin):
+    store = staff_store()
+    token = store.login(request.email, request.password)
+    return {'token': token, 'profile': store.authenticate(token)}
+
+
+@app.get('/api/staff/me')
+def staff_me(identity=Depends(staff_identity)):
+    return identity
+
+
+@app.post('/api/staff/logout')
+def staff_logout(token=Depends(staff_token)):
+    staff_store().revoke(token)
+    return {'ok': True}
+
+
+@app.get('/api/staff/appointments')
+def staff_appointments(identity=Depends(staff_identity)):
+    with connect() as db:
+        rows = db.execute('SELECT * FROM appointments ORDER BY slot').fetchall()
+    return {'appointments': [present(row) for row in rows
+            if identity['role'] == 'admin' or BY_ID[row['provider_id']]['hospital'] == identity['hospital_id']]}
+
+
+@app.get('/api/admin/overview')
+def admin_overview(token=Depends(staff_token)):
+    staff_store().require(token, 'admin')
+    with connect() as db:
+        counts = {row['status']: row['n'] for row in db.execute(
+            'SELECT status,COUNT(*) AS n FROM appointments GROUP BY status')}
+    return {'appointments_by_status': counts, 'hospitals': sorted({p['hospital'] for p in PROVIDERS}),
+            'providers': len(PROVIDERS), 'demo': True}
+
+
+class StaffAction(BaseModel):
+    action: Literal['check_in', 'call', 'complete', 'cancel']
+
+
+class ScheduleChange(BaseModel):
+    provider_id: str
+    slot: str
+    blocked: bool
+
+
+@app.get('/api/staff/providers')
+def staff_providers(identity=Depends(staff_identity)):
+    return {'providers': [p for p in PROVIDERS if identity['role'] == 'admin' or p['hospital'] == identity['hospital_id']]}
+
+
+@app.post('/api/staff/schedule')
+def change_schedule(request: ScheduleChange, identity=Depends(staff_identity)):
+    provider = BY_ID.get(request.provider_id)
+    if not provider or (identity['role'] != 'admin' and provider['hospital'] != identity['hospital_id']):
+        raise HTTPException(404, 'Provider not found in your workspace.')
+    if request.slot not in available_slots(request.provider_id):
+        raise HTTPException(422, 'Choose a current appointment slot.')
+    with connect() as db:
+        db.execute('BEGIN IMMEDIATE')
+        if request.blocked:
+            if db.execute("SELECT 1 FROM appointments WHERE provider_id=? AND slot=? AND status!='cancelled'", (request.provider_id, request.slot)).fetchone():
+                raise HTTPException(409, 'This slot has a booking. Resolve the visit before blocking it.')
+            db.execute('INSERT OR IGNORE INTO blocked_slots VALUES(?,?)', (request.provider_id, request.slot))
+        else:
+            db.execute('DELETE FROM blocked_slots WHERE provider_id=? AND slot=?', (request.provider_id, request.slot))
+    return {'ok': True}
+
+
+class NewStaff(StaffLogin):
+    password: str = Field(min_length=12, max_length=1024)
+    role: Literal['admin', 'reception']
+    hospital_id: str | None = None
+
+
+@app.get('/api/admin/users')
+def list_staff(token=Depends(staff_token)):
+    store = staff_store()
+    store.require(token, 'admin')
+    with store.connect() as db:
+        return {'users': [dict(row) for row in db.execute('SELECT email,role,hospital_id,active FROM staff_users ORDER BY email')]}
+
+
+@app.post('/api/admin/users', status_code=201)
+def add_staff(request: NewStaff, token=Depends(staff_token)):
+    store = staff_store()
+    store.require(token, 'admin')
+    if request.role == 'reception' and request.hospital_id not in {p['hospital'] for p in PROVIDERS}:
+        raise HTTPException(422, 'Select an existing hospital.')
+    try:
+        store.create_user(request.email, request.password, request.role, request.hospital_id)
+    except sqlite3.IntegrityError:
+        raise HTTPException(409, 'An account already exists with that email.')
+    return {'ok': True}
+
+
+class StaffStatus(BaseModel):
+    email: str
+    active: bool
+
+
+@app.post('/api/admin/users/status')
+def staff_status(request: StaffStatus, token=Depends(staff_token)):
+    store = staff_store()
+    actor = store.require(token, 'admin')
+    email = request.email.strip().lower()
+    if email == actor['email']:
+        raise HTTPException(409, 'You cannot disable your own account.')
+    with store.connect() as db:
+        if not db.execute('SELECT 1 FROM staff_users WHERE email=?', (email,)).fetchone():
+            raise HTTPException(404, 'Staff account not found.')
+        db.execute('UPDATE staff_users SET active=? WHERE email=?', (int(request.active), email))
+        if not request.active:
+            db.execute('DELETE FROM staff_sessions WHERE email=?', (email,))
+    return {'ok': True}
+
+
+@app.post('/api/staff/appointments/{appointment_id}/action')
+def staff_visit_action(appointment_id: str, request: StaffAction, identity=Depends(staff_identity)):
+    transitions = {'check_in': ('booked', 'checked_in'), 'call': ('checked_in', 'ready'),
+                   'complete': ('ready', 'completed'), 'cancel': ('booked', 'cancelled')}
+    with connect() as db:
+        db.execute('BEGIN IMMEDIATE')
+        row = db.execute('SELECT * FROM appointments WHERE id=?', (appointment_id,)).fetchone()
+        if row is None or (identity['role'] != 'admin' and
+                           BY_ID[row['provider_id']]['hospital'] != identity['hospital_id']):
+            raise HTTPException(404, 'Appointment not found in your workspace.')
+        before, after = transitions[request.action]
+        if row['status'] != before:
+            raise HTTPException(409, 'This visit has changed. Refresh the appointment list.')
+        db.execute('UPDATE appointments SET status=?,ahead=? WHERE id=?',
+                   (after, 0 if after in ('ready', 'completed') else row['ahead'], appointment_id))
+        db.execute('INSERT INTO staff_audit(actor,appointment_id,action,created_at) VALUES(?,?,?,?)',
+                   (identity['email'], appointment_id, request.action, now().isoformat()))
+        return present(db.execute('SELECT * FROM appointments WHERE id=?', (appointment_id,)).fetchone())
 
 
 def session(authorization: str = Header(default='')):
@@ -133,6 +296,12 @@ class Symptoms(BaseModel):
 
 @app.post('/api/guidance')
 def guidance(request: Symptoms, owner=Depends(session)):
+    if len(request.text.strip()) < 10:
+        raise HTTPException(422, 'Please describe your symptoms in a little more detail.')
+    if not has_symptom_context(request.text):
+        context = context_for(request.text)
+        context['message'] = 'I could not identify enough symptom information to suggest a department. Describe what feels wrong, where it occurs, when it began and how severe it is. This input check can miss valid descriptions; contact a clinician if you are worried.'
+        return {'specialties': [], 'context': context, 'review_required': True, 'demo': True, 'unsupported_input': True, 'message': context['message']}
     try:
         result = predict_text(request.text, 'specialty', 'baseline')
     except ValueError as error:
@@ -141,6 +310,7 @@ def guidance(request: Symptoms, owner=Depends(session)):
         raise HTTPException(503, 'Specialty guidance is unavailable. You can still browse doctors.') from error
     # Raw symptom text is not persisted by the demo service.
     return {'specialties': [row['label'] for row in result['ranked_labels']],
+            'context': context_for(request.text),
             'review_required': True, 'demo': True,
             'message': 'These are experimental suggestions. Confirm the appropriate department with clinic staff.'}
 
@@ -150,7 +320,8 @@ def slots(provider_id: str):
     values = available_slots(provider_id)
     with connect() as db:
         booked = {row['slot'] for row in db.execute("SELECT slot FROM appointments WHERE provider_id=? AND status!='cancelled'", (provider_id,))}
-    return {'slots': [{'value': slot, 'available': slot not in booked} for slot in values], 'demo': True}
+        blocked = {row['slot'] for row in db.execute('SELECT slot FROM blocked_slots WHERE provider_id=?', (provider_id,))}
+    return {'slots': [{'value': slot, 'available': slot not in booked and slot not in blocked, 'blocked': slot in blocked} for slot in values], 'demo': True}
 
 
 class Booking(BaseModel):
@@ -170,6 +341,8 @@ def book(request: Booking, owner=Depends(session)):
             return present(previous)
         if request.slot not in available_slots(request.provider_id):
             raise HTTPException(422, 'That slot is no longer available. Please choose another time.')
+        if db.execute('SELECT 1 FROM blocked_slots WHERE provider_id=? AND slot=?', (request.provider_id, request.slot)).fetchone():
+            raise HTTPException(409, 'The clinic has closed this appointment slot.')
         uid = str(uuid4())
         token = 'C-' + secrets.token_hex(2).upper()
         try:

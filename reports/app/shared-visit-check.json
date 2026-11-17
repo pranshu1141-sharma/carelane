@@ -1,0 +1,10 @@
+{
+  "passed": true,
+  "checks": [
+    "Consumer books visit",
+    "Reception checks in same visit",
+    "Consumer sees check-in without reload",
+    "Reception calls patient and consumer sees turn",
+    "Reception completes visit and consumer sees completion"
+  ]
+}

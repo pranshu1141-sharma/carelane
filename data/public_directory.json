@@ -1,5 +1,197 @@
 {
-  "region": null,
-  "location_basis": "Waiting for user-provided city or postcode",
-  "listings": []
+  "region": "India",
+  "location_basis": "User-requested cities",
+  "listings": [
+    {
+      "id": "apollo-delhi",
+      "name": "Indraprastha Apollo Hospitals",
+      "city": "Delhi",
+      "address": "Sarita Vihar",
+      "type": "hospital",
+      "source_url": "https://www.apollohospitals.com/hospitals/apollo-hospitals-delhi",
+      "checked_on": "2026-11-17",
+      "verification_method": "official_page",
+      "bookable": false
+    },
+    {
+      "id": "manipal-patiala",
+      "name": "Manipal Hospital Patiala",
+      "city": "Patiala",
+      "address": null,
+      "type": "hospital",
+      "source_url": "https://www.manipalhospitals.com/patiala/about-us/",
+      "checked_on": "2026-11-17",
+      "verification_method": "official_search_excerpt",
+      "bookable": false
+    },
+    {
+      "id": "fortis-noida",
+      "name": "Fortis Hospital Noida",
+      "city": "Noida (NCR)",
+      "address": null,
+      "type": "hospital",
+      "source_url": "https://www.fortishealthcare.com/location/fortis-hospital-noida",
+      "checked_on": "2026-11-17",
+      "verification_method": "official_search_excerpt",
+      "bookable": false
+    },
+    {
+      "id": "manipal-bengaluru",
+      "name": "Manipal Hospital Old Airport Road",
+      "city": "Bengaluru",
+      "address": "98, HAL Old Airport Road, Kodihalli, Bengaluru 560017",
+      "type": "hospital",
+      "source_url": "https://www.manipalhospitals.com/oldairportroad/contact-us/",
+      "checked_on": "2026-11-17",
+      "verification_method": "official_search_excerpt",
+      "bookable": false
+    },
+    {
+      "id": "kokilaben-mumbai",
+      "name": "Kokilaben Dhirubhai Ambani Hospital",
+      "city": "Mumbai",
+      "address": "Andheri West",
+      "type": "hospital",
+      "source_url": "https://www.kokilabenhospital.com/contacts/mapsanddirection.html",
+      "checked_on": "2026-11-17",
+      "verification_method": "official_search_excerpt",
+      "bookable": false
+    },
+    {
+      "id": "anurag-jindal",
+      "name": "Dr. Anurag Jindal",
+      "city": "Patiala",
+      "address": null,
+      "type": "doctor",
+      "specialties": [
+        "Gastroenterology"
+      ],
+      "affiliation": "Manipal Hospital Patiala",
+      "source_url": "https://www.manipalhospitals.com/patiala/doctors/dr-anurag-jindal-medical-gastroenterologist/",
+      "checked_on": "2026-11-17",
+      "verification_method": "official_search_excerpt",
+      "bookable": false
+    },
+    {
+      "id": "prasanna-ks",
+      "name": "Dr. Prasanna K. S.",
+      "city": "Bengaluru",
+      "address": null,
+      "type": "doctor",
+      "specialties": [
+        "Gastroenterology"
+      ],
+      "affiliation": "Manipal Hospital Old Airport Road",
+      "source_url": "https://www.manipalhospitals.com/oldairportroad/doctors/dr-prasanna-k-s-gastroenterologist/",
+      "checked_on": "2026-11-17",
+      "verification_method": "official_search_excerpt",
+      "bookable": false
+    },
+    {
+      "id": "knk-shetty",
+      "name": "Dr. K N K Shetty",
+      "city": "Bengaluru",
+      "address": null,
+      "type": "doctor",
+      "specialties": [
+        "Gastroenterology"
+      ],
+      "affiliation": "Manipal Hospital Old Airport Road",
+      "source_url": "https://www.manipalhospitals.com/oldairportroad/doctors/dr-k-n-k-shetty-consultant-gastrointestinal-sciences/",
+      "checked_on": "2026-11-17",
+      "verification_method": "official_search_excerpt",
+      "bookable": false
+    },
+    {
+      "id": "mahesh-gupta",
+      "name": "Dr. Mahesh Gupta",
+      "city": "Noida (NCR)",
+      "address": null,
+      "type": "doctor",
+      "specialties": [
+        "Gastroenterology"
+      ],
+      "affiliation": "Fortis Hospital Noida",
+      "source_url": "https://www.fortishealthcare.com/doctors/hospital/fortis-hospital-noida/gastroenterology-50",
+      "checked_on": "2026-11-17",
+      "verification_method": "official_search_excerpt",
+      "bookable": false
+    },
+    {
+      "id": "sushrut-singh",
+      "name": "Dr. Sushrut Singh",
+      "city": "Noida (NCR)",
+      "address": null,
+      "type": "doctor",
+      "specialties": [
+        "Gastroenterology"
+      ],
+      "affiliation": "Fortis Hospital Noida",
+      "source_url": "https://www.fortishealthcare.com/doctors/hospital/fortis-hospital-noida/gastroenterology-50",
+      "checked_on": "2026-11-17",
+      "verification_method": "official_search_excerpt",
+      "bookable": false
+    },
+    {
+      "id": "sanjay-jain",
+      "name": "Dr. Sanjay Jain",
+      "city": "Delhi",
+      "address": null,
+      "type": "doctor",
+      "specialties": [
+        "Gastroenterology"
+      ],
+      "affiliation": "Indraprastha Apollo Hospitals",
+      "source_url": "https://www.apollohospitals.com/corporate/doctors/medical-gastroenterologist/delhi/dr-sanjay-jain",
+      "checked_on": "2026-11-17",
+      "verification_method": "official_search_excerpt",
+      "bookable": false
+    },
+    {
+      "id": "amitabha-dutta",
+      "name": "Dr. Amitabha Dutta",
+      "city": "Delhi",
+      "address": null,
+      "type": "doctor",
+      "specialties": [
+        "Gastroenterology"
+      ],
+      "affiliation": "Indraprastha Apollo Hospitals",
+      "source_url": "https://www.apollohospitals.com/delhi/gastroenterology-gastrointestinal-surgery-and-hepatology",
+      "checked_on": "2026-11-17",
+      "verification_method": "official_search_excerpt",
+      "bookable": false
+    },
+    {
+      "id": "dinshaw-pardiwala",
+      "name": "Dr. Dinshaw Pardiwala",
+      "city": "Mumbai",
+      "address": null,
+      "type": "doctor",
+      "specialties": [
+        "Bone and Joint"
+      ],
+      "affiliation": "Kokilaben Dhirubhai Ambani Hospital",
+      "source_url": "https://www.kokilabenhospital.com/contacts/phone_directory.html",
+      "checked_on": "2026-11-17",
+      "verification_method": "official_search_excerpt",
+      "bookable": false
+    },
+    {
+      "id": "mohit-bhatt",
+      "name": "Dr. Mohit Bhatt",
+      "city": "Mumbai",
+      "address": null,
+      "type": "doctor",
+      "specialties": [
+        "Brain and Nervous System"
+      ],
+      "affiliation": "Kokilaben Dhirubhai Ambani Hospital",
+      "source_url": "https://www.kokilabenhospital.com/contacts/phone_directory.html",
+      "checked_on": "2026-11-17",
+      "verification_method": "official_search_excerpt",
+      "bookable": false
+    }
+  ],
+  "notice": "Public source listings; no hospital partnership or live booking integration. Contact the provider to confirm services and availability."
 }

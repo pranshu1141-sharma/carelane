@@ -18,6 +18,7 @@ const assert = require("assert/strict");
   page.on("pageerror", (e) => errors.push(e.message));
   page.setDefaultTimeout(90000);
   await page.goto("http://localhost:8081", { timeout: 120000 });
+  await page.getByRole("button", { name: "Open for you", exact: true }).click();
   await page.getByText("Hello, Demo Patient").waitFor();
   fs.mkdirSync("reports/app", { recursive: true });
   await page.screenshot({
@@ -51,6 +52,7 @@ const assert = require("assert/strict");
   await page.getByText("Your demo appointment is saved.").waitFor();
   await page.screenshot({ path: "reports/app/booking.png", fullPage: true });
   await page.reload();
+  await page.getByRole("button", { name: "Open for you", exact: true }).click();
   await page.getByRole("button", { name: "My visits", exact: true }).click();
   await page
     .getByRole("button", { name: "Check in to demo queue", exact: true })

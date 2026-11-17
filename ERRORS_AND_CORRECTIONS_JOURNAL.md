@@ -139,3 +139,19 @@ Residual risk / status:
 Person(s) who actually performed the correction:
 Evidence paths:
 ```
+
+## 2026-11-17: Directory filename collision
+TypeScript resolved Directory import to existing directory.ts on Windows. Renamed new component to HospitalDirectoryScreen.tsx and updated the import. Verification rerun started.
+
+
+## 2026-11-17 — Release corrections and verification
+
+1. Android native build failed in the long OneDrive/pnpm directory: CMake command paths exceeded Windows limits. Copied the build inputs to C:/Users/HP/cl-build-20261117 and installed a flat npm dependency tree. Gradle then produced an ARM64 APK. The original project was retained.
+2. Offline staff sign-out originally left the user on the staff page. Token and local profile cleanup now runs in finally. The browser regression aborts the logout request and verifies return to the chooser.
+3. Windows startup checked the website alone. It now checks both website and Carelane API health before deciding whether to run the local launcher. Packaged launch verification passed.
+4. Consumer visit status could remain stale after reception actions. Visits and queue views now refresh appointments every five seconds, with cleanup when leaving the screen.
+5. Unrelated text previously still received ranked departments. Added a conservative keyword input gate and an explanatory response with no rankings; this heuristic can miss valid descriptions.
+6. The input gate accidentally accepted ten whitespace characters. Existing API regression exposed the issue. Added stripped-length validation before the gate. Full backend result: 24 passed, 2 dependency deprecation warnings.
+7. The new directory component collided with the existing directory module name on Windows. Renamed it HospitalDirectoryScreen.tsx and preserved the pre-existing Directory.tsx file. TypeScript checking passed.
+
+Correction author: coding assistant. Evidence: tests/, patient-app/scripts/check-workspaces.cjs, logs/full-tests.log and reports/app/.

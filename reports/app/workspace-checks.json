@@ -1,0 +1,9 @@
+{
+  "passed": true,
+  "checks": [
+    "admin sign in, dashboard and sign out",
+    "reception sign in, dashboard and sign out",
+    "Public directory and Patiala city filter"
+  ],
+  "browserErrors": []
+}

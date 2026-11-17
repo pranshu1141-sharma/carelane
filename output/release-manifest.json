@@ -1,0 +1,27 @@
+{
+  "release": "0.2.0",
+  "created": "2026-11-17T08:55:18.5472301+05:30",
+  "scope": "Local educational demonstration; shared consumer, reception and admin interfaces",
+  "backend_tests": 24,
+  "browser_shared_visit": "passed",
+  "windows_launch": "passed",
+  "android_signature": "verified v2",
+  "android_device_test": "not performed",
+  "artifacts": [
+    {
+      "path": "output/desktop/Carelane 0.2.0.exe",
+      "bytes": 110359140,
+      "sha256": "A3A142911D3F8282B064316874455A005D6A31DC659ED52CCD3F702842C3D6EE"
+    },
+    {
+      "path": "output/android/Carelane-0.2.0-arm64.apk",
+      "bytes": 30052617,
+      "sha256": "650C67828116012F51D169872FC502536747A6D9A7764E80A89E3690C49F12A9"
+    },
+    {
+      "path": "output/report/Carelane_Technical_Presentation_Guide.pdf",
+      "bytes": 12757,
+      "sha256": "01167ECF92A6C47246FB04AA993CA56960921C087E20940748355CF4C7C4F8C2"
+    }
+  ]
+}
